@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>origin-trace</title>
+<meta name="claude:search" content="A one-page website introducing origin-trace, an open-source Go command-line tool that answers which models are affected when the right to use a dataset is withdrawn. It shows a lineage drawing, the three results, how the tool reads OpenLineage and in-toto records, a quickstart and links to documentation. Plain white and black product landing page with one yellow accent.">
+<meta name="description" content="origin-trace: which models used a withdrawn dataset, through which steps, and how sure you can be. Reads OpenLineage events and in-toto / SLSA attestations you already have.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#ececea);--mute:light-dark(#55554f,#a8a8a2);--plane:light-dark(#d8d8d4,#2a2a28);--line:light-dark(#111,#ececea);--hi:#ffe600;--red:light-dark(#b42318,#ff7a6b);--code:light-dark(#f2f2ef,#232321)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:20px}
+a{color:inherit;text-underline-offset:3px}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+section{padding:clamp(56px,8vw,96px) 0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:18px 20px;margin:0}
+p{max-width:68ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{border-bottom:1px solid var(--plane)}
+nav .w{display:flex;align-items:center;gap:24px;height:64px;flex-wrap:wrap}
+nav b{font-weight:700;font-size:18px;margin-right:auto}
+nav a{text-decoration:none;font-size:15px;color:var(--mute)}
+nav a:hover{color:var(--ink)}
+@media(max-width:600px){nav .opt{display:none}}
+</style>
+<nav><div class="w"><b>origin-trace</b><a class="opt" href="#how">How it works</a><a class="opt" href="#start">Quickstart</a><a href="https://github.com/Vdtry-06/origin-trace/tree/main/docs">Docs</a><a href="https://github.com/Vdtry-06/origin-trace">GitHub</a></div></nav>
+
+<style>
+.hero{padding:clamp(40px,6vw,72px) 0 0}
+.hero .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,52px)}
+.lead{font-size:19px;color:var(--mute);margin:22px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;font-weight:500;text-decoration:none;border:1.5px solid var(--line)}
+.btn.main{background:var(--hi);color:#111;border-color:var(--hi)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.fig{background:var(--plane);padding:clamp(16px,3vw,32px)}
+.fig svg{width:100%;height:auto;display:block}
+.fig small{display:block;margin-top:12px;color:var(--mute);font-size:13.5px}
+@media(max-width:860px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero"><div class="w">
+  <div>
+    <h1>Your right to use a dataset is withdrawn. Which models used it?</h1>
+    <p class="lead">origin-trace answers from the records you already have: OpenLineage events from your pipelines and signed in-toto / SLSA attestations from your builds. Every answer names its path, the evidence on each step, and what the records do not show.</p>
+    <div class="cta"><a class="btn main" href="https://github.com/Vdtry-06/origin-trace/releases/latest">Download a release</a><a class="btn" href="https://github.com/Vdtry-06/origin-trace/blob/main/docs/getting-started.md">Getting started</a></div>
+  </div>
+  <figure class="fig" style="margin:0">
+    <svg viewBox="0 0 640 360" role="img" aria-label="A withdrawn Postgres table feeds an S3 export by an unsigned pipeline run, then a dataset and a model by signed builds. The export, dataset and model are affected.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--ink)">
+        <path d="M150 90 C210 90 230 90 286 90" stroke-dasharray="6 5" marker-end="url(#ah)"/>
+        <path d="M410 90 C480 90 470 190 460 232" marker-end="url(#ah)"/>
+        <path d="M352 270 C300 270 260 270 214 270" marker-end="url(#ah)"/>
+      </g>
+      <g font-family="Hanken Grotesk, system-ui, sans-serif" font-size="13" fill="var(--ink)">
+        <rect x="20" y="58" width="130" height="64" fill="var(--hi)" stroke="#111" stroke-width="1.6"/>
+        <text x="32" y="84" font-weight="700" fill="#111">photo_uploads</text>
+        <text x="32" y="104" fill="#111">Postgres · withdrawn</text>
+        <rect x="290" y="58" width="120" height="64" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>
+        <text x="302" y="84" font-weight="700">S3 export</text>
+        <text x="302" y="104" fill="var(--red)">affected</text>
+        <rect x="356" y="238" width="190" height="64" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>
+        <text x="368" y="264" font-weight="700">photos-clean-v1.tar</text>
+        <text x="368" y="284" fill="var(--red)">dataset · affected</text>
+        <rect x="60" y="238" width="154" height="64" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>
+        <text x="72" y="264" font-weight="700">vit-ft-photos</text>
+        <text x="72" y="284" fill="var(--red)">model · affected</text>
+        <text x="160" y="76" font-size="12" fill="var(--mute)">OpenLineage run</text>
+        <text x="160" y="112" font-size="12" fill="var(--mute)">unsigned</text>
+        <text x="478" y="150" font-size="12" fill="var(--mute)">in-toto, signed</text>
+        <text x="478" y="166" font-size="12" fill="var(--mute)">ci-runner-2026</text>
+        <text x="226" y="330" font-size="12" fill="var(--mute)">in-toto, signed gpu-runner-2026</text>
+      </g>
+    </svg>
+    <small>From the repository's <a href="https://github.com/Vdtry-06/origin-trace/tree/main/examples/openlineage">examples/openlineage</a>. The dashed step rests only on an unsigned pipeline event, and the audit report says so.</small>
+  </figure>
+</div></header>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--plane);margin-top:8px}
+.three div{background:var(--bg);padding:28px 24px}
+.three h3{font-size:22px;margin-bottom:10px}
+.three .a h3{color:var(--red)}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section><div class="w">
+  <h2>Three answers, each with its evidence</h2>
+  <p>For an event such as a withdrawn dataset, origin-trace sorts what the records reach. Each result comes with its path and, for every step, whether the record is signed, whether the signature checks out, and whether it names the data by its exact content or only by name.</p>
+  <div class="three">
+    <div class="a"><h3>Affected</h3><p>What derives from the dataset, by a path the records support.</p></div>
+    <div><h3>Needs review</h3><p>What may derive from it, where the records cannot say for sure.</p></div>
+    <div><h3>Gaps</h3><p>What the records do not show, so you know where the answer could be incomplete, and which missing record would settle the most.</p></div>
+  </div>
+</div></section>
+
+<style>
+#how{background:var(--plane)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:32px}
+.step{background:var(--bg);padding:24px}
+.step h3{font-size:20px;margin-bottom:8px}
+.step ul{margin:8px 0 0;padding-left:18px}
+.cmds{margin-top:32px;border-top:1.5px solid var(--line)}
+.cmds div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--mute)}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}.cmds div{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section id="how"><div class="w">
+  <h2>How it works</h2>
+  <p>origin-trace reads records; it does not collect them. It joins pipeline events and build attestations into one graph, matching files by their digest, a hash of the content. Where a pipeline step only names a place, such as a table without a version, the link is weaker, and the reports point that out.</p>
+  <div class="flow">
+    <div class="step"><h3>1. Records you have</h3><ul><li>OpenLineage events from Airflow, Spark, dbt</li><li>in-toto / SLSA attestations signed by your builds</li><li>trust.json: the keys and identities you trust</li></ul></div>
+    <div class="step"><h3>2. One graph</h3><p>Import builds <code>graph.json</code>: artifacts, edges and the evidence on each edge. Importing the same records again changes nothing.</p></div>
+    <div class="step"><h3>3. Checks and a report</h3><p>Verify the graph against its records, list what lacks evidence, follow an event, and write one audit report with an exit code for CI.</p></div>
+  </div>
+  <div class="cmds" id="cmds"></div>
+</div></section>
+
+<style>
+.qs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,48px)}
+.codebox{position:relative}
+.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;font:500 13px "Hanken Grotesk",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--mute);cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--ink)}
+.exit{margin-top:20px}
+.exit div{display:flex;gap:14px;padding:8px 0;border-bottom:1px solid var(--plane)}
+.exit b{width:28px;flex:none}
+@media(max-width:860px){.qs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="start"><div class="w qs">
+  <div>
+    <h2>Quickstart</h2>
+    <p>Download a binary for Linux, macOS or Windows from the <a href="https://github.com/Vdtry-06/origin-trace/releases/latest">latest release</a>. Each comes with a SHA-256 checksum and signed build provenance. Or build from source with Go 1.27.5 or later.</p>
+    <p>Then, from <code>examples/openlineage</code>, build a graph from two signed attestations and the pipeline events, check it, and write the report.</p>
+    <div class="exit">
+      <div><b>0</b><span>nothing affected or needing review</span></div>
+      <div><b>3</b><span>something is affected or needs review</span></div>
+      <div><b>4</b><span>the graph claims more than its records</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="codebox"><button class="copy" data-for="c1">Copy</button><pre><code id="c1">go install github.com/Vdtry-06/origin-trace/cmd/origin-trace@latest
+
+origin-trace import intoto ../slsa-build/preprocess.intoto.jsonl \
+  -into graph.json -trust ../slsa-build/trust.json -subject-kind dataset
+origin-trace import intoto ../slsa-build/train.intoto.jsonl \
+  -into graph.json -trust ../slsa-build/trust.json -subject-kind model
+origin-trace import openlineage events.jsonl -into graph.json
+
+origin-trace verify -g graph.json -trust ../slsa-build/trust.json -base ..
+
+origin-trace audit -g graph.json \
+  -e "dataset_right_revoked:postgres://db.example.com:5432/app.public.photo_uploads" \
+  -trust ../slsa-build/trust.json -reverify -base .. -format html -o audit.html</code></pre></div>
+    <p style="margin-top:16px">In CI, the <a href="https://github.com/Vdtry-06/origin-trace/blob/main/docs/github-action.md">GitHub Action</a> downloads the release you name, checks its checksum and provenance, and writes the report to the job summary.</p>
+  </div>
+</div></section>
+
+<style>
+#not{border-top:1px solid var(--plane)}
+.nots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:12px}
+.nots p{border-top:1.5px solid var(--line);padding-top:14px;margin:0 0 24px}
+@media(max-width:760px){.nots{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="not"><div class="w">
+  <h2>What it is not</h2>
+  <div class="nots">
+    <p>It does not collect lineage. It reads records your pipelines and builds already produce.</p>
+    <p>It does not sign anything for you. It checks the signatures your builds made.</p>
+    <p>It does not act on what it finds. It does not retrain, unlearn or delete.</p>
+    <p>Its answers hold only within the records it is given. Missing lineage cannot be seen; <code>coverage</code> shows where the records are thin.</p>
+    <p>It is not a new standard. It is an integration layer on in-toto, SLSA, OpenLineage and related specifications, and it can sit next to GUAC, Marquez or DataHub.</p>
+    <p>Influence evidence is experimental: measured influence can clear a model only in narrow conditions, and every clearance that rests on it is marked.</p>
+  </div>
+</div></section>
+
+<style>
+.band{background:#111;color:#ececea}
+.band .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+.band a{color:#ececea}
+.band ul{list-style:none;padding:0;margin:0;columns:2;column-gap:32px}
+.band li{padding:6px 0;break-inside:avoid}
+.band .st{color:#bdbdb6}
+@media(max-width:760px){.band .w{grid-template-columns:minmax(0,1fr)}.band ul{columns:1}}
+</style>
+<section class="band"><div class="w">
+  <div>
+    <h2>Status</h2>
+    <p class="st">origin-trace is before 1.0. Commands and output can still change; every change in behavior is listed in the release notes. A graph written by any release stays readable by every later release.</p>
+    <p class="st">The project is looking for teams to run a pilot on a real pipeline. See <a href="https://github.com/Vdtry-06/origin-trace/discussions/77">Discussions #77</a> and the <a href="https://github.com/Vdtry-06/origin-trace/blob/main/docs/pilot.md">pilot guide</a>.</p>
+  </div>
+  <div>
+    <h2>Documentation</h2>
+    <ul id="docs"></ul>
+  </div>
+</div></section>
+
+<style>
+footer{padding:28px 0;font-size:14px;color:var(--mute)}
+footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+</style>
+<footer><div class="w"><span>origin-trace · open source</span><span><a href="https://github.com/Vdtry-06/origin-trace/blob/main/LICENSE">License</a> · <a href="https://github.com/Vdtry-06/origin-trace/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/Vdtry-06/origin-trace/blob/main/CONTRIBUTING.md">Contributing</a></span></div></footer>
+
+<script>
+{
+  const repo = 'https://github.com/Vdtry-06/origin-trace/blob/main/';
+  const cmds = [
+    ['import intoto / openlineage', 'Add signed build records and pipeline run events to a graph'],
+    ['verify', 'Re-check recorded evidence against its source records, so an edited graph shows up'],
+    ['coverage', 'List what the graph does not back with evidence: unsigned steps, missing digests'],
+    ['impact', 'Follow an event through the evidence on each step, under the policies you set'],
+    ['audit', 'One report for an event, in Markdown, HTML or JSON, with an exit code for CI']
+  ];
+  document.getElementById('cmds').innerHTML = cmds.map(([c, d]) => `<div><code>origin-trace ${c}</code><span>${d}</span></div>`).join('');
+  const docs = [
+    ['Getting started', 'docs/getting-started.md'], ['Commands', 'docs/commands.md'],
+    ['GitHub Action', 'docs/github-action.md'], ['Running a pilot', 'docs/pilot.md'],
+    ['Graph format', 'docs/graph-format.md'], ['Importing', 'docs/importing.md'],
+    ['Verification', 'docs/verification.md'], ['Audit', 'docs/audit.md'],
+    ['Coverage', 'docs/coverage.md'], ['Propagation', 'docs/propagation.md'],
+    ['Comparison', 'docs/comparison.md'], ['Limits', 'docs/limits.md']
+  ];
+  document.getElementById('docs').innerHTML = docs.map(([t, p]) => `<li><a href="${repo}${p}">${t}</a></li>`).join('');
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(document.getElementById(b.dataset.for).textContent); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+    });
+  }
+}
+</script>
+</body>
+</html>
