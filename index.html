@@ -182,6 +182,8 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
 .verify p{color:var(--mute);margin:0}
 .codebox{position:relative}
 .copy{position:absolute;top:8px;right:8px;min-height:34px;padding:0 12px;font:600 13px "Hanken Grotesk",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--plane);cursor:pointer}
+.osnote{margin-top:28px;padding:20px 22px;background:var(--soft);border-left:4px solid var(--hi)}
+.osnote p{margin:0 0 10px;color:var(--mute);max-width:90ch}.osnote p:last-child{margin:0}.osnote b{color:var(--ink)}
 .status{font-size:13.5px;color:var(--mute);margin-top:14px}
 @media(max-width:900px){.plats{grid-template-columns:minmax(0,1fr)}.verify{grid-template-columns:minmax(0,1fr);gap:16px}}
 </style>
@@ -192,6 +194,11 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
   </div>
   <div class="plats" id="plats"></div>
   <div class="extra" id="extra"></div>
+  <div class="osnote">
+    <p><b>These are command-line programs.</b> Double-clicking one opens a window that closes at once: run it from a terminal (PowerShell on Windows), as in the <a href="#start">quickstart</a>.</p>
+    <p><b>Windows:</b> most PCs need <b>x64</b>; ARM64 is for Windows on ARM. The binaries are not signed with a Windows code-signing certificate, so a file downloaded with a browser shows "Windows protected your PC". Download it in PowerShell instead (quickstart step 1), or check it (step 2) and then run <code>Unblock-File .\origin-trace_&lt;tag&gt;_windows_amd64.exe</code>.</p>
+    <p><b>macOS:</b> the binaries are not signed by Apple, so Gatekeeper refuses a file downloaded with a browser. Download with <code>curl</code>, or check the file and run <code>xattr -d com.apple.quarantine &lt;file&gt;</code>.</p>
+  </div>
   <p class="status" id="status">Release list from GitHub, refreshed while this page is open.</p>
   <div class="verify">
     <div><h3>Check what you downloaded</h3><p>The first command checks the signed build provenance: the file was built by the release workflow of this repository. The second checks the download against <code>checksums.txt</code>, which on its own does not prove where the file came from. <code>origin-trace-keyless</code> checks keyless Sigstore signatures, such as GitHub artifact attestations.</p></div>
