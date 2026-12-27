@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation · origin-trace</title>
+<meta name="claude:search" content="The documentation of origin-trace, read in a docs layout: a sidebar of sections on the left, the selected page in the middle and its headings on the right. Pages are read from the origin-trace repository at the latest release or at main. Like the documentation sites of open-source tools such as k3s.">
+<meta name="description" content="origin-trace documentation: getting started, commands, importing, verification, audit and more.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ccircle cx='9' cy='16' r='4' fill='%23ffe600'/%3E%3Cpath d='M13 16h10' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='24' cy='16' r='3' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.layout{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:270px minmax(0,1fr) 220px;gap:0}
+aside.side{position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;border-right:1px solid var(--plane);padding:24px 20px 40px}
+.ver{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mute);margin-bottom:20px}
+.ver select{flex:1;min-height:38px;font:500 14.5px "Hanken Grotesk",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--plane);padding:0 8px}
+.side h4{margin:22px 0 6px;font-size:13px;font-weight:700;color:var(--mute)}
+.side a{display:block;padding:6px 10px;margin:0 -10px;text-decoration:none;font-size:15px;color:var(--ink);border-left:3px solid transparent}
+.side a:hover{background:var(--soft)}
+.side a[aria-current]{background:var(--soft);border-left-color:var(--hi);font-weight:600}
+main.doc{padding:36px clamp(16px,4vw,56px) 80px;max-width:900px;width:100%;justify-self:center}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:12px}
+.crumb a{color:var(--mute)}
+.toc{position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto;padding:36px 20px 40px 8px;font-size:14px}
+.toc h4{margin:0 0 10px;font-size:13px;color:var(--mute)}
+.toc a{display:block;padding:4px 0 4px 12px;text-decoration:none;color:var(--mute);border-left:2px solid var(--plane)}
+.toc a.l3{padding-left:24px}
+.toc a:hover,.toc a.on{color:var(--ink);border-left-color:var(--ink)}
+.menu{display:none}
+@media(max-width:1200px){.layout{grid-template-columns:260px minmax(0,1fr)}.toc{display:none}}
+@media(max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  aside.side{position:fixed;inset:64px auto 0 0;width:min(320px,86vw);background:var(--bg);z-index:15;transform:translateX(-100%);transition:transform .2s}
+  body.open aside.side{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+  .menu{display:inline-flex}
+}
+</style>
+</head>
+<body>
+<nav class="top"><div class="w" style="max-width:1440px">
+  <button class="btn menu" id="menu" aria-expanded="false" aria-controls="side">Menu</button>
+  <a class="brand" href="index.html"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="var(--ink)"/><circle cx="9" cy="16" r="4" fill="#ffe600"/><path d="M13 16h10" stroke="var(--bg)" stroke-width="2.5"/><circle cx="24" cy="16" r="3" fill="none" stroke="var(--bg)" stroke-width="2.5"/></svg>origin-trace</a>
+  <span class="links"><a href="index.html#how">How it works</a><a href="index.html#download">Download</a><a href="index.html#start">Quickstart</a><a href="docs.html" aria-current="page">Docs</a></span>
+  <a class="btn" href="https://github.com/Vdtry-06/origin-trace">GitHub</a>
+</div></nav>
+
+<style>
+.md{font-size:16.5px}
+.md h1{font-size:clamp(30px,3.6vw,40px);margin:0 0 20px}
+.md h2{font-size:26px;margin:48px 0 14px;padding-top:8px;border-top:1px solid var(--plane)}
+.md h3{font-size:20px;margin:32px 0 10px}
+.md h4{font-size:17px;margin:24px 0 8px}
+.md h2 .anchor,.md h3 .anchor,.md h4 .anchor{margin-left:8px;color:var(--mute);text-decoration:none;opacity:0;font-weight:400}
+.md h2:hover .anchor,.md h3:hover .anchor,.md h4:hover .anchor,.md .anchor:focus{opacity:1}
+.md p,.md li{max-width:72ch}
+.md ul,.md ol{padding-left:24px}
+.md li{margin:4px 0}
+.md :not(pre)>code{background:var(--soft);border:1px solid var(--plane);padding:1px 5px;font-size:.88em}
+.md pre{margin:16px 0}
+.md blockquote{margin:16px 0;padding:4px 18px;border-left:4px solid var(--hi);background:var(--soft)}
+.md table{border-collapse:collapse;font-size:14.5px;margin:16px 0;display:block;overflow-x:auto;max-width:100%}
+.md th,.md td{border:1px solid var(--plane);padding:8px 12px;text-align:left;vertical-align:top}
+.md th{background:var(--soft);font-weight:600}
+.md img{max-width:100%}
+.md hr{border:0;border-top:1px solid var(--plane);margin:32px 0}
+.md .mermaid{background:var(--soft);text-align:center}
+.md a[data-ext]::after{content:"↗";font-size:.8em;margin-left:2px;color:var(--mute)}
+.load{color:var(--mute)}
+.pager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:56px}
+.pager a{border:1px solid var(--plane);padding:14px 18px;text-decoration:none}
+.pager a:hover{border-color:var(--ink)}
+.pager small{display:block;color:var(--mute);font-size:13px}
+.pager .next{text-align:right;grid-column:2}
+.edit{margin-top:28px;font-size:14px;color:var(--mute);display:flex;gap:18px;flex-wrap:wrap}
+</style>
+<div class="layout">
+  <aside class="side" id="side">
+    <div class="ver"><label for="ver">Version</label><select id="ver"><option value="">latest release</option><option value="main">main (unreleased)</option></select></div>
+    <div id="navlist"></div>
+  </aside>
+  <main class="doc">
+    <div class="crumb" id="crumb"></div>
+    <article class="md" id="content"><p class="load">Loading…</p></article>
+    <div class="pager" id="pager"></div>
+    <div class="edit" id="edit"></div>
+  </main>
+  <aside class="toc" id="toc"></aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script>
+{
+  const REPO = 'Vdtry-06/origin-trace';
+  const GH = 'https://github.com/' + REPO;
+  const API = 'https://api.github.com/repos/' + REPO;
+  const RAW = 'https://raw.githubusercontent.com/' + REPO;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // key, title, path in the repository
+  const NAV = [
+    ['Start', [
+      ['getting-started', 'Getting started', 'docs/getting-started.md'],
+      ['overview', 'Overview (README)', 'README.md'],
+      ['commands', 'Commands', 'docs/commands.md'],
+      ['github-action', 'GitHub Action', 'docs/github-action.md'],
+      ['pilot', 'Running a pilot', 'docs/pilot.md']]],
+    ['Using it', [
+      ['importing', 'Importing', 'docs/importing.md'],
+      ['identity', 'Identity and joins', 'docs/identity.md'],
+      ['verification', 'Verification', 'docs/verification.md'],
+      ['coverage', 'Coverage', 'docs/coverage.md'],
+      ['audit', 'Audit report', 'docs/audit.md'],
+      ['propagation', 'Propagation', 'docs/propagation.md']]],
+    ['Reference', [
+      ['graph-format', 'Graph format', 'docs/graph-format.md'],
+      ['properties', 'Properties of impact analysis', 'docs/properties.md'],
+      ['limits', 'What it is, and what it is not', 'docs/limits.md'],
+      ['comparison', 'Comparison with other tools', 'docs/comparison.md']]],
+    ['Evaluation', [
+      ['performance', 'Performance', 'docs/performance.md'],
+      ['benchmark', 'Benchmark', 'docs/benchmark.md'],
+      ['ablation', 'Benchmark ablation', 'docs/bench/ablation.md'],
+      ['case-study', 'Case study', 'docs/case-study.md']]],
+    ['RFCs', [
+      ['rfc-0001', '0001 Source-conditional influence', 'docs/rfc/0001-source-conditional-influence.md'],
+      ['rfc-0001-results', '0001 Development results', 'docs/rfc/0001-dev-results.md'],
+      ['rfc-0002', '0002 Gap leverage', 'docs/rfc/0002-gap-leverage.md'],
+      ['rfc-0003', '0003 Forgery cost', 'docs/rfc/0003-forgery-cost.md'],
+      ['rfc-0004', '0004 Identity scopes', 'docs/rfc/0004-identity-scopes.md']]],
+    ['Project', [
+      ['contributing', 'Contributing', 'CONTRIBUTING.md'],
+      ['security', 'Security policy', 'SECURITY.md']]]
+  ];
+  const PAGES = NAV.flatMap(([g, items]) => items.map(([key, title, path]) => ({ key, title, path, group: g })));
+  const BY_KEY = new Map(PAGES.map(p => [p.key, p]));
+  const BY_PATH = new Map(PAGES.map(p => [p.path, p]));
+  const DEFAULT = 'getting-started';
+
+  let ref = 'main';
+  const cache = new Map();
+
+  $('navlist').innerHTML = NAV.map(([g, items]) => `<h4>${esc(g)}</h4>` + items.map(([k, t]) => `<a href="?p=${k}" data-key="${k}">${esc(t)}</a>`).join('')).join('');
+
+  // Resolve a relative link of a file at `from` to a path in the repository.
+  function resolve(from, rel) {
+    const parts = from.split('/').slice(0, -1);
+    for (const seg of rel.split('/')) {
+      if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg);
+    }
+    return parts.join('/');
+  }
+
+  const slugger = () => {
+    const seen = new Map();
+    return text => {
+      let s = text.trim().toLowerCase().replace(/<[^>]*>/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+      const n = seen.get(s) ?? 0; seen.set(s, n + 1);
+      return n ? `${s}-${n}` : s;
+    };
+  };
+
+  let slug = slugger(), heads = [];
+  marked.use({ gfm: true, renderer: {
+    heading(text, level, raw) {
+      const id = slug(raw.replace(/`/g, ''));
+      if (level === 2 || level === 3) heads.push({ id, level, text: raw.replace(/[`*]/g, '') });
+      const anchor = level > 1 ? `<a class="anchor" href="#${id}" aria-label="Link to this section">#</a>` : '';
+      return `<h${level} id="${id}">${text}${anchor}</h${level}>`;
+    },
+    code(code, lang) {
+      if ((lang || '').trim() === 'mermaid') return `<pre class="mermaid">${esc(code)}</pre>`;
+      return `<div class="codebox"><button class="copy" type="button">Copy</button><pre><code>${esc(code)}</code></pre></div>`;
+    }
+  } });
+
+  function render(md, page) {
+    slug = slugger(); heads = [];
+    const html = DOMPurify.sanitize(marked.parse(md.replace(/<!--[\s\S]*?-->/g, '')), { ADD_ATTR: ['aria-label'] });
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    for (const a of box.querySelectorAll('a[href]')) {
+      const href = a.getAttribute('href');
+      if (/^[a-z]+:/i.test(href)) { if (!href.startsWith(location.origin)) { a.dataset.ext = ''; a.rel = 'noopener'; } continue; }
+      if (href.startsWith('#')) continue;
+      const [path, frag] = href.split('#');
+      const target = resolve(page.path, decodeURIComponent(path));
+      const p = BY_PATH.get(target);
+      if (p) { a.href = `?p=${p.key}${ref === 'main' && verParam() ? '&v=main' : ''}${frag ? '#' + frag : ''}`; a.dataset.key = p.key; }
+      else { a.href = `${GH}/${href.split('#')[0].endsWith('/') ? 'tree' : 'blob'}/${ref}/${target}${frag ? '#' + frag : ''}`; a.dataset.ext = ''; a.rel = 'noopener'; }
+    }
+    for (const img of box.querySelectorAll('img[src]')) {
+      const src = img.getAttribute('src');
+      if (!/^[a-z]+:/i.test(src)) img.src = `${RAW}/${ref}/${resolve(page.path, src)}`;
+    }
+    return { html: box.innerHTML, heads };
+  }
+
+  const verParam = () => new URLSearchParams(location.search).get('v') === 'main';
+
+  async function latestTag() {
+    try {
+      const c = JSON.parse(localStorage.getItem('ot-latest') || 'null');
+      if (c && Date.now() - c.t < 600000) return c.v;
+    } catch {}
+    const r = await fetch(API + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(r.status);
+    const tag = (await r.json()).tag_name;
+    try { localStorage.setItem('ot-latest', JSON.stringify({ t: Date.now(), v: tag })); } catch {}
+    return tag;
+  }
+
+  async function fetchDoc(path) {
+    const key = ref + ':' + path;
+    if (cache.has(key)) return cache.get(key);
+    const r = await fetch(`${RAW}/${ref}/${path}`);
+    if (!r.ok) throw new Error(r.status === 404 ? 'This page does not exist in ' + ref + '.' : 'GitHub answered ' + r.status + '.');
+    const t = await r.text(); cache.set(key, t); return t;
+  }
+
+  let mermaidLoad;
+  function runMermaid(nodes) {
+    if (!nodes.length) return;
+    mermaidLoad ??= new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js';
+      s.onload = () => { mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default' }); ok(); };
+      s.onerror = no; document.head.append(s);
+    });
+    mermaidLoad.then(() => mermaid.run({ nodes })).catch(() => {});
+  }
+
+  let tocObs;
+  async function show(key, frag, push) {
+    const page = BY_KEY.get(key) || BY_KEY.get(DEFAULT);
+    if (push) history.pushState({ key: page.key }, '', `?p=${page.key}${verParam() ? '&v=main' : ''}${frag ? '#' + frag : ''}`);
+    document.title = page.title + ' · origin-trace';
+    for (const a of $('navlist').querySelectorAll('a')) a.toggleAttribute('aria-current', a.dataset.key === page.key);
+    $('crumb').innerHTML = `${esc(page.group)} · <span>${esc(ref === 'main' ? 'main' : ref)}</span>`;
+    $('content').innerHTML = '<p class="load">Loading…</p>';
+    $('toc').innerHTML = ''; $('pager').innerHTML = ''; $('edit').innerHTML = '';
+    document.body.classList.remove('open'); $('menu').setAttribute('aria-expanded', 'false');
+    let md;
+    try { md = await fetchDoc(page.path); }
+    catch (e) {
+      $('content').innerHTML = `<h1>${esc(page.title)}</h1><p>The page could not be loaded. ${esc(e.message)}</p><p><a href="${GH}/blob/${esc(ref)}/${esc(page.path)}">Read it on GitHub</a></p>`;
+      return;
+    }
+    const { html, heads } = render(md, page);
+    $('content').innerHTML = html;
+    runMermaid([...$('content').querySelectorAll('pre.mermaid')]);
+    if (heads.length > 1) {
+      $('toc').innerHTML = '<h4>On this page</h4>' + heads.map(h => `<a class="l${h.level}" href="#${h.id}">${esc(h.text)}</a>`).join('');
+      tocObs?.disconnect();
+      tocObs = new IntersectionObserver(es => {
+        for (const e of es) if (e.isIntersecting) for (const a of $('toc').querySelectorAll('a')) a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id);
+      }, { rootMargin: '-70px 0px -70% 0px' });
+      for (const h of heads) { const el = document.getElementById(h.id); if (el) tocObs.observe(el); }
+    }
+    const i = PAGES.indexOf(page), prev = PAGES[i - 1], next = PAGES[i + 1];
+    $('pager').innerHTML = (prev ? `<a href="?p=${prev.key}" data-key="${prev.key}"><small>Previous</small>${esc(prev.title)}</a>` : '') +
+      (next ? `<a class="next" href="?p=${next.key}" data-key="${next.key}"><small>Next</small>${esc(next.title)}</a>` : '');
+    $('edit').innerHTML = `<a href="${GH}/blob/${esc(ref)}/${esc(page.path)}">View on GitHub</a><a href="${GH}/edit/main/${esc(page.path)}">Suggest a change</a><a href="${GH}/issues/new">Report a problem</a>`;
+    if (frag) document.getElementById(decodeURIComponent(frag))?.scrollIntoView();
+    else if (push) scrollTo(0, 0);
+  }
+
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.copy');
+    if (c) {
+      const code = c.parentElement.querySelector('code').textContent;
+      navigator.clipboard.writeText(code).then(() => { c.textContent = 'Copied'; }, () => { c.textContent = 'Select and copy'; });
+      setTimeout(() => { c.textContent = 'Copy'; }, 1800);
+      return;
+    }
+    const a = e.target.closest('a[data-key]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    const frag = a.getAttribute('href').split('#')[1] || '';
+    show(a.dataset.key, frag, true);
+  });
+  addEventListener('popstate', () => show(new URLSearchParams(location.search).get('p') || DEFAULT, location.hash.slice(1), false));
+  $('menu').addEventListener('click', () => {
+    const open = document.body.classList.toggle('open'); $('menu').setAttribute('aria-expanded', open);
+  });
+  $('ver').addEventListener('change', () => {
+    const u = new URL(location.href);
+    if ($('ver').value === 'main') u.searchParams.set('v', 'main'); else u.searchParams.delete('v');
+    u.hash = ''; location.href = u.href;
+  });
+
+  (async () => {
+    if (verParam()) { ref = 'main'; $('ver').value = 'main'; }
+    else {
+      try { ref = await latestTag(); $('ver').options[0].textContent = ref + ' (latest release)'; }
+      catch { ref = 'main'; $('ver').options[0].textContent = 'latest release (GitHub not reachable, showing main)'; }
+    }
+    show(new URLSearchParams(location.search).get('p') || DEFAULT, location.hash.slice(1), false);
+  })();
+}
+</script>
+</body>
+</html>

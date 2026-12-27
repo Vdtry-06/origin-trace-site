@@ -2,7 +2,9 @@
 
 The website of [origin-trace](https://github.com/Vdtry-06/origin-trace): one static page, no build step.
 
-- `index.html`: the page, with its CSS and a small script inline. It loads only the Hanken Grotesk font from Google Fonts.
+- `index.html`: the home page. It reads the newest releases from the GitHub API (cached for ten minutes) for the download links, the release list and the quickstart.
+- `docs.html`: the documentation. Each page is a Markdown file of the origin-trace repository, read from `raw.githubusercontent.com` at the latest release (or at `main`, with `?v=main`) and rendered in the browser with marked and DOMPurify; Mermaid diagrams load mermaid. The sidebar is the list `NAV` in the script: add a page there when the repository gets a new doc.
+- `site.css`: what both pages share.
 - `.nojekyll`: tells GitHub Pages to serve the files as they are.
 
 ## Publishing

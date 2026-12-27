@@ -48,7 +48,7 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
 </style>
 <nav><div class="w">
   <a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="var(--ink)"/><circle cx="9" cy="16" r="4" fill="#ffe600"/><path d="M13 16h10" stroke="var(--bg)" stroke-width="2.5"/><circle cx="24" cy="16" r="3" fill="none" stroke="var(--bg)" stroke-width="2.5"/></svg>origin-trace</a>
-  <span class="links"><a href="#how">How it works</a><a href="#download">Download</a><a href="#releases">Releases</a><a href="#start">Quickstart</a><a href="https://github.com/Vdtry-06/origin-trace/tree/main/docs">Docs</a></span>
+  <span class="links"><a href="#how">How it works</a><a href="#download">Download</a><a href="#releases">Releases</a><a href="#start">Quickstart</a><a href="docs.html">Docs</a></span>
   <a class="btn" href="https://github.com/Vdtry-06/origin-trace">GitHub</a>
 </div></nav>
 
@@ -71,7 +71,7 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
     <p class="lead">origin-trace answers from the records you already have: OpenLineage events from your pipelines and signed in-toto / SLSA attestations from your builds. Every answer names its path, the evidence on each step, and what the records do not show.</p>
     <div class="cta">
       <a class="btn main" id="heroDl" href="https://github.com/Vdtry-06/origin-trace/releases/latest">Download</a>
-      <a class="btn" href="https://github.com/Vdtry-06/origin-trace/blob/main/docs/getting-started.md">Getting started</a>
+      <a class="btn" href="docs.html?p=getting-started">Getting started</a>
       <small id="heroNote">Linux, macOS and Windows · amd64 and arm64 · checksums and signed build provenance</small>
     </div>
   </div>
@@ -218,61 +218,35 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
 </div></section>
 
 <style>
-.qs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
-.exit{margin-top:24px;border-top:1.5px solid var(--line)}
-.exit div{display:flex;gap:16px;padding:10px 0;border-bottom:1px solid var(--plane)}
-.exit b{width:24px;flex:none;font-size:18px}
-.exit span{color:var(--mute)}
-@media(max-width:900px){.qs{grid-template-columns:minmax(0,1fr)}}
+.qhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.osTabs{display:flex;border:1.5px solid var(--line)}
+.osTabs button{min-height:42px;padding:0 16px;font:600 14px "Hanken Grotesk",sans-serif;background:transparent;color:var(--ink);border:0;cursor:pointer}
+.osTabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.qstep{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(20px,3vw,40px);padding:28px 0;border-top:1px solid var(--plane)}
+.qstep:first-of-type{border-top:1.5px solid var(--line)}
+.qstep h3{font-size:21px;display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.qstep h3 em{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;background:var(--ink);color:var(--bg);font-size:15px;flex:none}
+.qstep h3 small{font-size:13px;font-weight:500;color:var(--mute)}
+.qstep p,.qstep li{color:var(--mute);margin:0 0 8px}
+.qstep ul{margin:8px 0 0;padding-left:18px}
+.qstep pre+p,.qstep .codebox+p{margin-top:12px}
+.exit{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:6px}
+.exit span b{color:var(--ink)}
+@media(max-width:900px){.qstep{grid-template-columns:minmax(0,1fr);gap:12px}}
 </style>
-<section id="start"><div class="w qs">
-  <div>
-    <h2>Quickstart</h2>
-    <p class="sub">From <code>examples/openlineage</code> in the repository: build a graph from two signed attestations and the pipeline events, check it, and write the report. Or build from source with Go 1.27.5 or later.</p>
-    <div class="exit">
-      <div><b>0</b><span>nothing is affected or needs review</span></div>
-      <div><b>3</b><span>something is affected or needs review</span></div>
-      <div><b>4</b><span>the graph claims more than its records</span></div>
-    </div>
-    <h3 style="font-size:22px;margin:40px 0 10px">In CI</h3>
-    <p style="color:var(--mute);margin:0 0 16px">The <a href="https://github.com/Vdtry-06/origin-trace/blob/main/docs/github-action.md">GitHub Action</a> downloads the release you name, checks its checksum and provenance, and writes the report to the job summary. Pin it to a commit and set <code>version</code> to the same release.</p>
+<section id="start"><div class="w">
+  <div class="qhead">
+    <div><h2>Quickstart</h2><p class="sub" style="margin:0">From a verified binary to a first audit report in about 10 minutes, on the example in the repository. The commands use <b id="qsTag">v0.27.0</b>, the latest release.</p></div>
+    <div class="osTabs" role="group" aria-label="System"><button data-os="linux" aria-pressed="true">Linux</button><button data-os="darwin" aria-pressed="false">macOS</button><button data-os="windows" aria-pressed="false">Windows</button></div>
   </div>
-  <div>
-    <div class="codebox"><button class="copy" data-for="c1">Copy</button><pre><code id="c1">go install github.com/Vdtry-06/origin-trace/cmd/origin-trace@latest
-
-origin-trace import intoto ../slsa-build/preprocess.intoto.jsonl \
-  -into graph.json -trust ../slsa-build/trust.json -subject-kind dataset
-origin-trace import intoto ../slsa-build/train.intoto.jsonl \
-  -into graph.json -trust ../slsa-build/trust.json -subject-kind model
-origin-trace import openlineage events.jsonl -into graph.json
-
-origin-trace verify -g graph.json -trust ../slsa-build/trust.json -base ..
-
-origin-trace audit -g graph.json \
-  -e "dataset_right_revoked:postgres://db.example.com:5432/app.public.photo_uploads" \
-  -trust ../slsa-build/trust.json -reverify -base .. -format html -o audit.html</code></pre></div>
-    <div class="codebox" style="margin-top:16px"><button class="copy" data-for="c2">Copy</button><pre><code id="c2"></code></pre></div>
+  <div id="qsteps"></div>
+  <p style="margin-top:28px">Next: connect your own Airflow pipeline and GitHub Actions builds, in <a href="docs.html?p=getting-started#part-b-your-own-pipeline">Getting started, part B</a>, or run the audit in CI with the <a href="docs.html?p=github-action">GitHub Action</a>.</p>
+  <div class="qstep" style="margin-top:28px">
+    <div><h3>In CI</h3><p>The GitHub Action downloads the release you name, checks its checksum and provenance before it runs, writes the report to the job summary and uploads it. Pin it to a commit and set <code>version</code> to the same release.</p></div>
+    <div class="codebox"><button class="copy" data-for="c2">Copy</button><pre><code id="c2"></code></pre></div>
   </div>
 </div></section>
 
-<style>
-#not{border-top:1px solid var(--plane)}
-.nots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px;margin-top:24px}
-.nots p{border-top:1.5px solid var(--line);padding-top:14px;margin:0 0 28px;color:var(--mute)}
-.nots b{display:block;color:var(--ink);margin-bottom:4px}
-@media(max-width:900px){.nots{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.nots{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section id="not"><div class="w">
-  <h2>What it is not</h2>
-  <div class="nots">
-    <p><b>Not a collector</b>It reads records your pipelines and builds already produce.</p>
-    <p><b>Not a signer</b>It checks the signatures your builds made; it signs nothing for you.</p>
-    <p><b>Not an actor</b>It does not retrain, unlearn or delete anything.</p>
-    <p><b>Not complete by itself</b>Its answers hold within the records it is given. <code>coverage</code> shows where they are thin.</p>
-    <p><b>Not a new standard</b>It is an integration layer on in-toto, SLSA, OpenLineage and related specifications, and can sit next to GUAC, Marquez or DataHub.</p>
-    <p><b>Influence is experimental</b>Measured influence clears a model only in narrow conditions, and every clearance that rests on it is marked.</p>
-  </div>
-</div></section>
 
 <style>
 .band{background:#111;color:#ececea}
@@ -324,9 +298,9 @@ footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
     ['Getting started', 'getting-started'], ['Commands', 'commands'], ['GitHub Action', 'github-action'],
     ['Running a pilot', 'pilot'], ['Graph format', 'graph-format'], ['Importing', 'importing'],
     ['Verification', 'verification'], ['Audit', 'audit'], ['Coverage', 'coverage'],
-    ['Propagation', 'propagation'], ['Comparison', 'comparison'], ['Limits', 'limits']
+    ['Propagation', 'propagation'], ['Comparison', 'comparison'], ['What it is, and what it is not', 'limits']
   ];
-  $('docs').innerHTML = docs.map(([t, p]) => `<li><a href="${GH}/blob/main/docs/${p}.md">${t}</a></li>`).join('');
+  $('docs').innerHTML = docs.map(([t, p]) => `<li><a href="docs.html?p=${p}">${t}</a></li>`).join('');
 
   // Static fallback, used until (or if) GitHub answers.
   const FALLBACK = [{ tag_name: 'v0.27.0', published_at: '2026-12-24T11:18:34Z', html_url: GH + '/releases/tag/v0.27.0',
@@ -418,7 +392,7 @@ footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
       const pub = list.filter(r => !r.draft && !r.prerelease).map(r => ({ tag_name: r.tag_name, published_at: r.published_at, html_url: r.html_url, body: r.body,
         assets: r.assets.map(a => ({ name: a.name, size: a.size })) }));
       if (pub.length) rels = pub;
-      renderDownloads(); renderReleases();
+      renderDownloads(); renderReleases(); renderQuick();
       $('status').textContent = 'Read from GitHub at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Checked again every 10 minutes while this page is open.';
       try { const c = await getJSON('/commits/' + encodeURIComponent(rels[0].tag_name), 'ot-sha-' + rels[0].tag_name); renderAction(c.sha); } catch { renderAction(''); }
     } catch {
@@ -433,15 +407,83 @@ footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
       bin = b; $('tMain').setAttribute('aria-pressed', b === 'origin-trace'); $('tKey').setAttribute('aria-pressed', b !== 'origin-trace'); renderDownloads();
     });
   }
-  for (const b of document.querySelectorAll('.copy')) {
-    b.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText($(b.dataset.for).textContent); b.textContent = 'Copied'; }
-      catch { b.textContent = 'Select and copy'; }
-      setTimeout(() => { b.textContent = 'Copy'; }, 1800);
-    });
-  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.copy'); if (!b) return;
+    try { await navigator.clipboard.writeText($(b.dataset.for).textContent); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Select and copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1800);
+  });
 
-  renderDownloads(); renderReleases(); renderAction('');
+
+  const AUDIT_E = 'dataset_right_revoked:postgres://db.example.com:5432/app.public.photo_uploads';
+  const STEPS = {
+    unix: os => [
+      ['Download the binary', 'about 2 minutes', `Picks your architecture with <code>uname -m</code>. On macOS, download with <code>curl</code>: a browser marks the file, and Gatekeeper then refuses to run it, because the binary is not signed by Apple.`,
+`TAG=%TAG%
+OS=$(uname -s | tr '[:upper:]' '[:lower:]')                 # linux or darwin
+ARCH=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')  # amd64 or arm64
+FILE="origin-trace_\${TAG}_\${OS}_\${ARCH}"
+BASE=https://github.com/Vdtry-06/origin-trace/releases/download/$TAG
+curl -sSfLO "$BASE/$FILE"
+curl -sSfLO "$BASE/checksums.txt"`],
+      ['Check who built it', 'about 2 minutes', `The checksum shows the download is intact. The <a href="https://cli.github.com/">GitHub CLI</a> checks the signed build provenance: that the file was built by this repository's release workflow. It passed if it exits 0.`,
+(os === 'darwin' ? 'grep "  $FILE\\$" checksums.txt | shasum -a 256 -c' : 'sha256sum -c checksums.txt --ignore-missing') + `
+gh attestation verify "$FILE" \\
+  --repo Vdtry-06/origin-trace \\
+  --signer-workflow Vdtry-06/origin-trace/.github/workflows/release.yml`, `Expect <code>$FILE: OK</code> from the checksum, with your file's name.`],
+      ['Install', 'about 1 minute', `Into <code>~/.local/bin</code>. To keep the <code>PATH</code> change, add the line to <code>~/.bashrc</code> or <code>~/.zshrc</code>.`,
+`mkdir -p ~/.local/bin
+install -m 0755 "$FILE" ~/.local/bin/origin-trace
+export PATH="$HOME/.local/bin:$PATH"   # if it is not on your PATH yet
+origin-trace version`, 'Expect <code>%TAG%</code>.'],
+      ['A first audit report', 'about 5 minutes', `The repository's OpenLineage example joins an Airflow export from Postgres to a signed preprocessing and training build. The report goes to your home directory.`,
+`git clone --depth 1 https://github.com/Vdtry-06/origin-trace
+cd origin-trace/examples/openlineage
+origin-trace verify -g graph.json -trust ../slsa-build/trust.json -base ..
+origin-trace coverage -g graph.json -trust ../slsa-build/trust.json -reverify -base ..
+origin-trace audit -g graph.json \\
+  -e "${AUDIT_E}" \\
+  -trust ../slsa-build/trust.json -reverify -base .. -format html -o "$HOME/audit.html"
+echo $?   # 3: something is affected`]
+    ],
+    windows: () => [
+      ['Download the binary', 'about 2 minutes', 'In PowerShell. On arm64, write <code>arm64</code> in place of <code>amd64</code>.',
+`$TAG = "%TAG%"
+$FILE = "origin-trace_\${TAG}_windows_amd64.exe"
+$BASE = "https://github.com/Vdtry-06/origin-trace/releases/download/$TAG"
+Invoke-WebRequest "$BASE/$FILE" -OutFile $FILE
+Invoke-WebRequest "$BASE/checksums.txt" -OutFile checksums.txt`],
+      ['Check who built it', 'about 2 minutes', `The checksum shows the download is intact. The <a href="https://cli.github.com/">GitHub CLI</a> checks the signed build provenance: that the file was built by this repository's release workflow. It passed if it exits 0.`,
+`$want = (Select-String -Path checksums.txt -Pattern "  $([regex]::Escape($FILE))$").Line.Split(" ")[0]
+if ((Get-FileHash $FILE -Algorithm SHA256).Hash.ToLower() -eq $want) { "\${FILE}: OK" } else { "\${FILE}: FAILED" }
+gh attestation verify $FILE --repo Vdtry-06/origin-trace --signer-workflow Vdtry-06/origin-trace/.github/workflows/release.yml`],
+      ['Install', 'about 1 minute', 'To keep the <code>PATH</code> change, add it in Settings, Environment Variables.',
+`New-Item -ItemType Directory -Force "$HOME\\bin" | Out-Null
+Copy-Item $FILE "$HOME\\bin\\origin-trace.exe"
+$env:PATH = "$HOME\\bin;$env:PATH"
+origin-trace version`, 'Expect <code>%TAG%</code>.'],
+      ['A first audit report', 'about 5 minutes', `The repository's OpenLineage example joins an Airflow export from Postgres to a signed preprocessing and training build. The report goes to your home directory.`,
+`git clone --depth 1 https://github.com/Vdtry-06/origin-trace
+cd origin-trace/examples/openlineage
+origin-trace verify -g graph.json -trust ../slsa-build/trust.json -base ..
+origin-trace coverage -g graph.json -trust ../slsa-build/trust.json -reverify -base ..
+origin-trace audit -g graph.json -e "${AUDIT_E}" -trust ../slsa-build/trust.json -reverify -base .. -format html -o "$HOME/audit.html"
+$LASTEXITCODE   # 3: something is affected`]
+    ]
+  };
+  const EXPECT = `<ul><li><code>verify</code> prints <code>verified 12 evidence: ok=10 skipped=2</code>: <code>ok</code> means the source record was read again and matches the graph; the two skipped are unsigned OpenLineage edges.</li><li><code>coverage</code> lists the gaps: the two OpenLineage edges have no valid signed evidence, and the two Postgres tables have neither a digest nor a recorded version.</li><li><code>audit</code> exits 3. Open <code>audit.html</code>: the three affected artifacts, each path hop by hop with its evidence, the gaps on those paths, and the report's limits.</li></ul><div class="exit"><span><b>0</b> nothing affected</span><span><b>3</b> affected or needs review</span><span><b>4</b> the graph claims more than its records</span></div>`;
+  let qsOS = myOS || 'linux';
+  function renderQuick() {
+    const tag = rels[0].tag_name;
+    $('qsTag').textContent = tag;
+    for (const b of document.querySelectorAll('.osTabs button')) b.setAttribute('aria-pressed', b.dataset.os === qsOS);
+    const steps = qsOS === 'windows' ? STEPS.windows() : STEPS.unix(qsOS);
+    $('qsteps').innerHTML = steps.map(([t, time, note, code, after], i) => `<div class="qstep">
+      <div><h3><em>${i + 1}</em><span>${t} <small>${time}</small></span></h3><p>${note}</p>${i === 3 ? EXPECT : ''}</div>
+      <div><div class="codebox"><button class="copy" data-for="q${i}">Copy</button><pre><code id="q${i}">${esc(code.replaceAll('%TAG%', tag))}</code></pre></div>${after ? '<p>' + after.replaceAll('%TAG%', esc(tag)) + '</p>' : ''}</div></div>`).join('');
+  }
+  for (const b of document.querySelectorAll('.osTabs button')) b.addEventListener('click', () => { qsOS = b.dataset.os; renderQuick(); });
+  renderDownloads(); renderReleases(); renderAction(''); renderQuick();
   refresh();
   setInterval(refresh, TTL);
 }
