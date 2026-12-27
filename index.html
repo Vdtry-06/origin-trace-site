@@ -48,7 +48,7 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
 </style>
 <nav><div class="w">
   <a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="var(--ink)"/><circle cx="9" cy="16" r="4" fill="#ffe600"/><path d="M13 16h10" stroke="var(--bg)" stroke-width="2.5"/><circle cx="24" cy="16" r="3" fill="none" stroke="var(--bg)" stroke-width="2.5"/></svg>origin-trace</a>
-  <span class="links"><a href="#how">How it works</a><a href="#download">Download</a><a href="#releases">Releases</a><a href="#start">Quickstart</a><a href="docs.html">Docs</a></span>
+  <span class="links"><a href="#how">How it works</a><a href="#sample">Sample audit</a><a href="#evidence">Evidence</a><a href="#download">Download</a><a href="#start">Quickstart</a><a href="docs.html">Docs</a></span>
   <a class="btn" href="https://github.com/Vdtry-06/origin-trace">GitHub</a>
 </div></nav>
 
@@ -108,6 +108,21 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
 </div></header>
 
 <style>
+.paths .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:clamp(40px,5vw,64px)}
+.paths a{display:block;border:1.5px solid var(--line);padding:22px 24px;text-decoration:none;transition:background .15s}
+.paths a:hover{background:var(--soft)}
+.paths a.main{background:var(--hi);border-color:var(--hi);color:#111}
+.paths b{display:block;font-size:19px;margin-bottom:4px}
+.paths span{color:var(--mute);font-size:15px}.paths a.main span{color:#333}
+@media(max-width:780px){.paths .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="paths"><div class="w">
+  <a class="main" href="#start"><b>Try the example</b><span>A verified binary and a first audit report in about 10 minutes.</span></a>
+  <a href="#sample"><b>Read a sample audit</b><span>The report origin-trace writes for the example, as it is.</span></a>
+  <a href="docs.html?p=pilot"><b>Run a pilot</b><span>A one-week checklist on your own pipeline; you share counts only.</span></a>
+</div></div>
+
+<style>
 .facts{border-top:1px solid var(--plane);border-bottom:1px solid var(--plane)}
 .facts .w{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .facts div{padding:22px 20px 22px 0}
@@ -150,6 +165,16 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
 .cmds{margin-top:40px;border-top:1.5px solid var(--line)}
 .cmds div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--plane)}
 .cmds span{color:var(--mute)}
+.cmp{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--bg)}
+.cmp th,.cmp td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--plane);vertical-align:top}
+.cmp th{font-size:13.5px;color:var(--mute);font-weight:600;border-bottom:1.5px solid var(--line)}
+.cmp td{color:var(--mute)}.cmp td b{color:var(--ink)}
+.cmp tr:last-child td{background:color-mix(in srgb,var(--hi) 22%,var(--bg))}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--plane);border:2px solid var(--plane);margin-top:20px}
+.arch div{background:var(--bg);padding:20px 22px}
+.arch b{display:block;font-size:17px;margin-bottom:4px}
+.arch span{color:var(--mute);font-size:15px}
+@media(max-width:780px){.arch{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:780px){.flow{grid-template-columns:minmax(0,1fr)}.cmds div{grid-template-columns:minmax(0,1fr);gap:2px}}
 </style>
 <section id="how"><div class="w">
@@ -161,6 +186,142 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
     <div class="step"><em>3</em><h3>Checks and a report</h3><p>Verify the graph against its records, list what lacks evidence, follow an event, and write one audit report with an exit code for CI.</p></div>
   </div>
   <div class="cmds" id="cmds"></div>
+  <h3 style="font-size:24px;margin:56px 0 8px">Why both kinds of record</h3>
+  <p class="sub">Neither source answers the question alone. origin-trace does not replace either one: it joins them and checks what the join rests on.</p>
+  <div class="scroll" style="margin-top:20px"><table class="cmp">
+    <thead><tr><th>Records</th><th>What they give</th><th>What they leave open</th></tr></thead>
+    <tbody>
+      <tr><td><b>OpenLineage</b></td><td>What each pipeline run read and wrote, from Airflow, Spark, dbt and others</td><td>Events are not signed, and a table is often named by place, without a version or digest</td></tr>
+      <tr><td><b>in-toto / SLSA</b></td><td>Signed records of what a build or training job used and produced, by digest</td><td>They cover the build steps, not the data pipeline before them</td></tr>
+      <tr><td><b>origin-trace</b></td><td>One graph from both, the signature and identity behind each step, and what an event reaches</td><td>Its answers hold only within the records it is given; <code>coverage</code> shows where they are thin</td></tr>
+    </tbody></table></div>
+  <h3 style="font-size:24px;margin:56px 0 8px">Inside the tool</h3>
+  <p class="sub">One Go binary, standard library only. Each part reads the graph; only import writes it.</p>
+  <div class="arch">
+    <div><b>Import</b><span>in-toto / SLSA and DSSE, Sigstore bundles, OpenLineage run events, influence reports</span></div>
+    <div><b>Graph</b><span><code>graph.json</code>: artifacts by digest, places and versions; edges with their evidence</span></div>
+    <div><b>Trust</b><span><code>trust.json</code>: keys and identities, each limited to the builders, evidence types or methods it is trusted for</span></div>
+    <div><b>Checks</b><span><code>verify</code> reads each source record again; <code>coverage</code> lists what lacks evidence</span></div>
+    <div><b>Impact</b><span>Follows an event step by step under the policies you set</span></div>
+    <div><b>Audit</b><span>One report in Markdown, HTML or JSON, with gaps ranked by what they would settle</span></div>
+  </div>
+</div></section>
+
+<style>
+#sample .frame{margin-top:28px;border:1.5px solid var(--line);background:#fff}
+#sample .bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-bottom:1px solid var(--plane);background:var(--soft);font-size:14px;color:var(--mute)}
+#sample iframe{display:block;width:100%;height:min(720px,80vh);border:0;background:#fff}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.legend p{margin:0;color:var(--mute);border-top:1.5px solid var(--line);padding-top:12px}
+.legend b{display:block;color:var(--ink)}
+@media(max-width:780px){.legend{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="sample"><div class="w">
+  <h2>A sample audit report</h2>
+  <p class="sub">This is the report origin-trace wrote for the example above, read from the repository at the latest release, unchanged. The same graph, the same command and the same version give the same report.</p>
+  <div class="frame">
+    <div class="bar"><span id="sampleSrc">examples/openlineage/audit.html</span><a id="sampleLink" href="https://github.com/Vdtry-06/origin-trace/blob/main/examples/openlineage/audit.html">View the source on GitHub</a></div>
+    <iframe id="sampleFrame" title="Sample audit report" sandbox="allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>
+  </div>
+  <div class="legend">
+    <p><b>Three affected artifacts</b>The export, the cleaned dataset and the model, each with its path hop by hop and the evidence on every step.</p>
+    <p><b>One weak step, said plainly</b>The step from the Postgres table rests only on an unsigned pipeline event, and the table has no digest that would identify the version withdrawn.</p>
+    <p><b>Exit code 3</b>Something is affected, so a CI job that runs this audit can stop there.</p>
+  </div>
+</div></section>
+
+<style>
+#evidence{background:#111;color:#ececea}
+#evidence .sub,#evidence p{color:#b9b9b2}
+#evidence a{color:#ececea}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);margin-top:36px}
+.ev h3{font-size:22px;margin-bottom:10px;color:#ececea}
+.bars{margin:20px 0 8px}
+.bars div{display:grid;grid-template-columns:180px minmax(0,1fr) 56px;gap:12px;align-items:center;padding:6px 0;font-size:14.5px}
+.bars i{display:block;height:14px;background:#5b5b55}
+.bars i.y{background:#ffe600}
+.bars em{font-style:normal;text-align:right;color:#ececea}
+.ev ul{padding-left:18px;margin:12px 0 0}.ev li{color:#b9b9b2;margin:6px 0}
+.ev small{display:block;color:#8d8d86;font-size:13px;margin-top:14px}
+@media(max-width:900px){.ev{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:130px minmax(0,1fr) 50px}}
+</style>
+<section id="evidence"><div class="w">
+  <h2>What the evidence shows, including where it does not help</h2>
+  <p class="sub">The claims on influence were tested against a ground truth, and the results are published with their limits: where the evidence helps, and where it does not.</p>
+  <div class="ev">
+    <div>
+      <h3>Case study: a real ML pipeline</h3>
+      <p>Fashion-MNIST, six sources, eight steps (dedup, train, fine-tune, weight averaging, distillation), with OpenLineage events and signed attestations. The tool's calls on 27 (source, artifact) pairs were checked against re-running the whole pipeline without each source, with 8 seeds. Predictions were committed before measuring.</p>
+      <div class="bars" aria-label="Precision on 27 pairs, ambiguous counted as affected">
+        <div><span>ancestry</span><i style="width:40.7%"></i><em>0.407</em></div>
+        <div><span>evidence-conservative</span><i class="y" style="width:42.3%"></i><em>0.423</em></div>
+        <div><span>evidence</span><i class="y" style="width:45.5%"></i><em>0.455</em></div>
+      </div>
+      <p style="font-size:14.5px">Precision, ambiguous pairs counted as affected. Recall: 1.000 for ancestry and evidence-conservative, 0.909 for evidence.</p>
+      <ul>
+        <li>No artifact that was affected was cleared.</li>
+        <li>The precision differences are not statistically significant: 27 pairs is a small sample.</li>
+        <li>All 12 wrong "affected" calls have two causes: influence diluted by merging and distillation, and part of an input scored as the whole input. Per-edge scores do not compose over several steps.</li>
+      </ul>
+      <p style="margin-top:14px"><a href="docs.html?p=case-study">Read the case study</a> · <a href="docs.html?p=rfc-0001">RFC 0001</a></p>
+    </div>
+    <div>
+      <h3>Synthetic benchmark</h3>
+      <p>On generated pipelines, against flagging every descendant (ancestry), under one ground truth (bottleneck) at the default evidence quality:</p>
+      <div class="bars" aria-label="Recall and precision in the synthetic benchmark">
+        <div><span>ancestry recall</span><i style="width:100%"></i><em>1.000</em></div>
+        <div><span>conservative recall</span><i class="y" style="width:97.9%"></i><em>0.979</em></div>
+        <div><span>ancestry precision</span><i style="width:50.5%"></i><em>0.505</em></div>
+        <div><span>conservative precision</span><i class="y" style="width:58%"></i><em>0.580</em></div>
+      </div>
+      <ul>
+        <li>The conservative strategy flags 54.7 artifacts per query instead of 64.2, but 48.2 of them need manual review: most of the saving becomes review.</li>
+        <li>It wrongly clears 0.7 affected artifacts per query. <code>impact</code> and <code>audit</code> mark every clearance that rests on influence.</li>
+        <li>It helps only with dense, low-noise measurements. A trusted signer who lies is outside the threat model, and the benchmark shows what that does.</li>
+      </ul>
+      <p style="margin-top:14px"><a href="docs.html?p=benchmark">Read the benchmark</a> · <a href="docs.html?p=ablation">Ablation</a> · <a href="docs.html?p=properties">Five properties and their tests</a></p>
+      <small>Figures from docs/case-study.md and docs/benchmark.md at v0.27.0. All benchmark data is synthetic.</small>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px)}
+.two h3{font-size:22px;margin-bottom:10px}
+.two p,.two li{color:var(--mute)}
+.two ul{padding-left:18px;margin:10px 0 0}.two li{margin:6px 0}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0 6px}
+.big div b{display:block;font-size:34px;font-weight:600;line-height:1.1}
+.big div span{font-size:14px;color:var(--mute)}
+.legal{margin-top:40px;padding:22px 24px;border:1.5px solid var(--line)}
+.legal p{margin:0;max-width:100ch;color:var(--mute)}.legal b{color:var(--ink)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="trust"><div class="w">
+  <div class="two">
+    <div>
+      <h3>Scale, measured</h3>
+      <p>Measured on synthetic graphs from 1,000 to 1,000,000 nodes, on a small machine: 2 vCPUs and 3.8 GiB of memory under WSL2.</p>
+      <div class="big"><div><b>41.55 s</b><span>impact, 1M nodes, 1.5M edges</span></div><div><b>2.53 GiB</b><span>peak memory for that run</span></div></div>
+      <ul>
+        <li>One run, graph without evidence. At 1M nodes, a graph with signed evidence (1.18 GiB of JSON) did not fit in that memory, so it was not measured there.</li>
+        <li>These figures hold only for those shapes and that machine. Each timeout or out-of-memory is a limit of the configuration, not of the tool in general.</li>
+      </ul>
+      <p style="margin-top:14px"><a href="docs.html?p=performance">Every operation and size</a></p>
+    </div>
+    <div>
+      <h3>Trust model</h3>
+      <p>You decide what counts. Each result says which of its records are signed, by whom, and whether that signature checks out against your trust root.</p>
+      <ul>
+        <li><b>Your trust root.</b> <code>trust.json</code> holds the keys (ECDSA P-256, Ed25519) and identities you trust, each limited to the builders, evidence types or influence methods it is trusted for.</li>
+        <li><b>Keyless signatures.</b> GitHub artifact attestations are checked by <code>origin-trace-keyless</code>: certificates, transparency log entries and timestamps.</li>
+        <li><b>Edited graphs show up.</b> <code>verify</code> reads every source record again and exits 4 when the graph claims more than its records.</li>
+        <li><b>Outside the model.</b> A trusted key that signs something false: trusting a key means trusting what it signs. Missing lineage cannot be seen.</li>
+      </ul>
+      <p style="margin-top:14px"><a href="docs.html?p=verification">Verification</a> · <a href="docs.html?p=limits">What it is, and what it is not</a> · <a href="docs.html?p=security">Security policy</a></p>
+    </div>
+  </div>
+  <div class="legal"><p><b>Technical evidence, not legal assurance.</b> An audit report states what the given records show and how strong each link is. It is not a legal opinion or a compliance certification, and <code>cleared</code> means only that no path the graph records carries influence above your threshold. Whether that meets an obligation is for your legal and compliance teams to decide.</p></div>
 </div></section>
 
 <style>
@@ -275,6 +436,8 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
   <div>
     <h2>Documentation</h2>
     <ul id="docs"></ul>
+    <h2 style="margin-top:40px;font-size:28px">Research</h2>
+    <ul id="research"></ul>
   </div>
 </div></section>
 
@@ -307,6 +470,7 @@ footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
     ['Verification', 'verification'], ['Audit', 'audit'], ['Coverage', 'coverage'],
     ['Propagation', 'propagation'], ['Comparison', 'comparison'], ['What it is, and what it is not', 'limits']
   ];
+  $('research').innerHTML = [['RFC 0001 Source-conditional influence', 'rfc-0001'], ['RFC 0002 Gap leverage', 'rfc-0002'], ['RFC 0003 Forgery cost', 'rfc-0003'], ['RFC 0004 Identity scopes', 'rfc-0004'], ['Case study', 'case-study'], ['Benchmark', 'benchmark'], ['Properties', 'properties'], ['Performance', 'performance']].map(([t, p]) => `<li><a href="docs.html?p=${p}">${t}</a></li>`).join('');
   $('docs').innerHTML = docs.map(([t, p]) => `<li><a href="docs.html?p=${p}">${t}</a></li>`).join('');
 
   // Static fallback, used until (or if) GitHub answers.
@@ -320,7 +484,7 @@ footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
   ];
   const ua = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || '').toLowerCase();
   const myOS = /win/.test(ua) ? 'windows' : /mac|darwin/.test(ua) ? 'darwin' : /linux|x11/.test(ua) && !/android/.test(ua) ? 'linux' : '';
-  let bin = 'origin-trace', rels = FALLBACK;
+  let bin = 'origin-trace', rels = FALLBACK, sampleDone = false;
 
   const size = n => n ? (n / 1048576).toFixed(1) + ' MB' : '';
   const day = s => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -399,10 +563,11 @@ footer .w{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
       const pub = list.filter(r => !r.draft && !r.prerelease).map(r => ({ tag_name: r.tag_name, published_at: r.published_at, html_url: r.html_url, body: r.body,
         assets: r.assets.map(a => ({ name: a.name, size: a.size })) }));
       if (pub.length) rels = pub;
-      renderDownloads(); renderReleases(); renderQuick();
+      renderDownloads(); renderReleases(); renderQuick(); if (!sampleDone) { sampleDone = true; loadSample(); }
       $('status').textContent = 'Read from GitHub at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '. Checked again every 10 minutes while this page is open.';
       try { const c = await getJSON('/commits/' + encodeURIComponent(rels[0].tag_name), 'ot-sha-' + rels[0].tag_name); renderAction(c.sha); } catch { renderAction(''); }
     } catch {
+      if (!sampleDone) { sampleDone = true; loadSample(); }
       $('status').textContent = 'GitHub could not be reached, so this list may be out of date. All releases are on GitHub.';
       renderAction('');
     }
@@ -490,6 +655,22 @@ $LASTEXITCODE   # 3: something is affected`]
       <div><div class="codebox"><button class="copy" data-for="q${i}">Copy</button><pre><code id="q${i}">${esc(code.replaceAll('%TAG%', tag))}</code></pre></div>${after ? '<p>' + after.replaceAll('%TAG%', esc(tag)) + '</p>' : ''}</div></div>`).join('');
   }
   for (const b of document.querySelectorAll('.osTabs button')) b.addEventListener('click', () => { qsOS = b.dataset.os; renderQuick(); });
+
+  async function loadSample() {
+    const tag = rels[0].tag_name;
+    const path = 'examples/openlineage/audit.html';
+    $('sampleSrc').textContent = path + ' at ' + tag;
+    $('sampleLink').href = `${GH}/blob/${encodeURIComponent(tag)}/${path}`;
+    try {
+      const r = await fetch(`https://raw.githubusercontent.com/${REPO}/${encodeURIComponent(tag)}/${path}`);
+      if (!r.ok) throw 0;
+      const html = await r.text();
+      const base = `<base target="_blank" href="${GH}/blob/${encodeURIComponent(tag)}/examples/openlineage/">`;
+      $('sampleFrame').srcdoc = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, m => m + base) : base + html;
+    } catch {
+      $('sampleFrame').srcdoc = `<p style="font:16px sans-serif;padding:24px">The report could not be read from GitHub just now. <a target="_blank" href="${GH}/blob/main/${path}">Open it on GitHub</a>.</p>`;
+    }
+  }
   renderDownloads(); renderReleases(); renderAction(''); renderQuick();
   refresh();
   setInterval(refresh, TTL);
