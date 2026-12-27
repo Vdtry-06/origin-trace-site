@@ -133,7 +133,8 @@ main.doc{padding:36px clamp(16px,4vw,56px) 80px;max-width:900px;width:100%;justi
       ['rfc-0004', '0004 Identity scopes', 'docs/rfc/0004-identity-scopes.md']]],
     ['Project', [
       ['contributing', 'Contributing', 'CONTRIBUTING.md'],
-      ['security', 'Security policy', 'SECURITY.md']]]
+      ['security', 'Security policy', 'SECURITY.md'],
+      ['license', 'License', 'LICENSE']]]
   ];
   const PAGES = NAV.flatMap(([g, items]) => items.map(([key, title, path]) => ({ key, title, path, group: g })));
   const BY_KEY = new Map(PAGES.map(p => [p.key, p]));
@@ -249,7 +250,7 @@ main.doc{padding:36px clamp(16px,4vw,56px) 80px;max-width:900px;width:100%;justi
       $('content').innerHTML = `<h1>${esc(page.title)}</h1><p>The page could not be loaded. ${esc(e.message)}</p><p><a href="${GH}/blob/${esc(ref)}/${esc(page.path)}">Read it on GitHub</a></p>`;
       return;
     }
-    const { html, heads } = render(md, page);
+    const { html, heads } = page.path.endsWith('.md') ? render(md, page) : { html: `<h1>${esc(page.title)}</h1><pre><code>${esc(md)}</code></pre>`, heads: [] };
     $('content').innerHTML = html;
     runMermaid([...$('content').querySelectorAll('pre.mermaid')]);
     if (heads.length > 1) {
