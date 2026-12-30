@@ -301,11 +301,12 @@ nav .btn{min-height:38px;padding:0 14px;font-size:14px}
   <div class="two">
     <div>
       <h3>Scale, measured</h3>
-      <p>Measured on synthetic graphs from 1,000 to 1,000,000 nodes, on a small machine: 2 vCPUs and 3.8 GiB of memory under WSL2.</p>
-      <div class="big"><div><b>41.55 s</b><span>impact, 1M nodes, 1.5M edges</span></div><div><b>2.53 GiB</b><span>peak memory for that run</span></div></div>
+      <p>From <code>docs/performance.md</code> at v0.27.1, on synthetic graphs of 1,000 to 1,000,000 nodes. Two kinds of measurement, on two machines:</p>
+      <div class="big"><div><b>41.55 s</b><span>CLI <code>impact</code>, 1M nodes, 1.5M edges, with its JSON</span></div><div><b>2.53 GiB</b><span>peak memory of that process</span></div></div>
       <ul>
-        <li>One run, graph without evidence. At 1M nodes, a graph with signed evidence (1.18 GiB of JSON) did not fit in that memory, so it was not measured there.</li>
-        <li>These figures hold only for those shapes and that machine. Each timeout or out-of-memory is a limit of the configuration, not of the tool in general.</li>
+        <li>The CLI figures: one run each, on 2 vCPUs and 3.8 GiB under WSL2. At 1M nodes, a graph with signed evidence (1.18 GiB of JSON) did not fit in that memory, so it was not measured there.</li>
+        <li>In one process, without reading files or writing a report (Go benchmarks on a 4-CPU, 15.3 GiB runner): the analysis itself takes 4.63 s at 1M nodes, loading and indexing the graph 8.15 s, and re-verifying every signature of the signed 1M graph 32.84 s.</li>
+        <li>These figures hold only for those shapes and machines. Each timeout or out-of-memory is a limit of the configuration, not of the tool in general.</li>
       </ul>
       <p style="margin-top:14px"><a href="docs.html?p=performance">Every operation and size</a></p>
     </div>
